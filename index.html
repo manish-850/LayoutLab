@@ -4,12 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LayoutLab</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.8.0/fonts/remixicon.css" rel="stylesheet" />
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main>
-        <aside class="sidebar"></aside>
-        <section class="canvas"></section>
+        <aside style="display: none;" class="sidebar"></aside>
+        <section class="canvas">
+            <div class="canvas-container"></div>
+        </section>
+        <div class="toolsbar">
+            <button id="add-rectangle"><i class="ri-rectangle-line"></i></button>
+            <button id="add-circle"><i class="ri-input-method-line"></i></button>
+            <button id="clear-canvas">Clear</button>
+        </div>
     </main>
     <script src="script.js"></script>
 </body>
