@@ -8,8 +8,8 @@
 html, body {
     height: 100%;
     width: 100%;
+    
 }
-
 button{
     border: none;
     background: none;
@@ -23,7 +23,6 @@ button{
     top: calc(sibling-index() * 150px);
     border: 2px solid #34495e;
     background-color: rgba(207, 124, 56, 0.5);
-    /* cursor: move; */
 }
 .shape:hover {
     /* border-color: #2980b9; */
@@ -32,10 +31,10 @@ button{
 .selected-shape {
     border-color: #e74c3c;
 }
-.rectangle {
+/* .rectangle {
     width: 100px;
     height: 60px;
-}
+} */
 .circle {
     width: 80px;
     height: 80px;
@@ -62,11 +61,13 @@ main {
     background-color: #2c3e50;
 }
 .canvas {
+    position: relative;
     flex: 1;
     background-color: #ecf0f1;
 }
 .toolsbar {
-    position: absolute;
+    /* display: none; */
+    position: fixed;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
@@ -80,5 +81,5 @@ main {
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 50px 200px;
+    background-color: #111;
 }
