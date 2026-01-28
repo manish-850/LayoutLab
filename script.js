@@ -402,3 +402,23 @@ function showStylebar() {
 
 }
 
+document.querySelector("#export-canvas-json").addEventListener("click", () => {
+    exportData(JSON.stringify(elements),"json");
+});
+document.querySelector("#export-canvas-html").addEventListener("click", () => {
+    exportData(canvasContainer.innerHTML,"html");
+});
+
+
+function exportData(data,dataType) {
+    const blob = new Blob([data], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `LayoutLab_data.${dataType}`;
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
