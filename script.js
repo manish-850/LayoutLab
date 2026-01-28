@@ -13,16 +13,20 @@ let mouseType = null;
 loadElements();
 addRectangleBtn.addEventListener('click', () => {
     const id = Date.now();
-    // const index = elements.length
     const pos = getNextPosition(elements.length);
     const obj = {
         id: id,
         type: 'rectangle',
-        size: { width: "100px", height: "60px" },
+        size: { width: 100, height: 60 },
         position: pos,
         style: {
             backgroundColor: '#3498db',
-            borderRadius: '0px',
+        },
+        border: {
+            width: 0,
+            color: '#000000',
+            radius: 0,
+            style: 'solid'
         }
     };
     elements.push(obj);
@@ -39,20 +43,22 @@ canvasContainer.addEventListener('mousedown', (e) => {
         return;
     }
     selectShape(shape.dataset.id);
-    hoverMouseType(e,shape);
+    hoverMouseType(e);
     if (mouseType === 'move') {
-        moveShape(e, shape);
+        moveShape(e);
     }
-    else{
-        resizeShape(e, shape);
+    else {
+        resizeShape(e);
     }
+    showStylebar();
 });
 
 function selectShape(id) {
     if (selectedElementId === id) return;
 
     deselectShape();
-
+    const stylebar = document.querySelector('.stylebar');
+    stylebar.style.display = 'flex';
     selectedElementId = id;
     const el = document.querySelector(`[data-id="${id}"]`);
     el.classList.add('selected-shape');
@@ -61,6 +67,9 @@ function selectShape(id) {
 
 function deselectShape() {
     if (!selectedElementId) return;
+
+    const stylebar = document.querySelector('.stylebar');
+    stylebar.style.display = 'none';
 
     const el = document.querySelector(
         `[data-id="${selectedElementId}"]`
@@ -75,15 +84,22 @@ function loadElements() {
         const rectangle = document.createElement('div');
         rectangle.classList.add('shape', obj.type);
         rectangle.setAttribute("data-id", obj.id);
-        rectangle.style.width = obj.size.width;
-        rectangle.style.height = obj.size.height;
-        rectangle.style.top = obj.position.top+"px";
-        rectangle.style.left = obj.position.left+"px";
+        rectangle.style.width = obj.size.width + "px";
+        rectangle.style.height = obj.size.height + "px";
+        rectangle.style.position = 'absolute';
+        rectangle.style.top = obj.position.top + "px";
+        rectangle.style.left = obj.position.left + "px";
+        rectangle.style.backgroundColor = obj.style.backgroundColor;
+        rectangle.style.borderWidth = obj.border.width+"px";
+        rectangle.style.borderColor = obj.border.color;
+        rectangle.style.borderStyle = 'solid';
+        rectangle.style.borderRadius = obj.border.radius + "px";
         canvasContainer.appendChild(rectangle);
     })
 }
 
-function moveShape(e, shape) {
+function moveShape(e) {
+    const shape = document.querySelector(`[data-id="${selectedElementId}"]`);
     e.preventDefault();
     let shiftX = e.clientX - shape.getBoundingClientRect().left;
     let shiftY = e.clientY - shape.getBoundingClientRect().top;
@@ -92,11 +108,11 @@ function moveShape(e, shape) {
     function onMouseMove(event) {
         const left = event.clientX - shiftX;
         const top = event.clientY - shiftY;
-            shapeObj.position.top = top;
-            shapeObj.position.left = left;
-            localStorage.setItem('elements', JSON.stringify(elements));
-            shape.style.left = shapeObj.position.left + "px";
-            shape.style.top = shapeObj.position.top + "px";
+        shapeObj.position.top = top;
+        shapeObj.position.left = left;
+        localStorage.setItem('elements', JSON.stringify(elements));
+        shape.style.left = shapeObj.position.left + "px";
+        shape.style.top = shapeObj.position.top + "px";
     };
     document.addEventListener('mousemove', onMouseMove);
     document.addEventListener('mouseup', function onMouseUp() {
@@ -127,10 +143,10 @@ function getNextPosition(length) {
     };
 }
 
-function hoverMouseType(event){
-    const shape = event.target.closest('.shape');
+function hoverMouseType(event) {
+    const shape = document.querySelector(`[data-id="${selectedElementId}"]`);
     const edgeSize = 10;
-    shape.addEventListener('mousemove',(e)=>{
+    shape.addEventListener('mousemove', (e) => {
         const rect = shape.getBoundingClientRect();
         const offsetX = e.clientX - rect.left;
         const offsetY = e.clientY - rect.top;
@@ -145,126 +161,127 @@ function hoverMouseType(event){
         else if ((offsetX >= rect.width - edgeSize && offsetX <= rect.width) && offsetY > edgeSize && offsetY < rect.height - edgeSize) mouseType = 'e-resize';
         shape.style.cursor = mouseType;
     });
-    
+
 }
 
-function resizeShape(e, shape) {
+function resizeShape(e) {
+    const shape = document.querySelector(`[data-id="${selectedElementId}"]`);
     e.preventDefault();
     const rect = shape.getBoundingClientRect();
     const id = Number(shape.dataset.id);
     const shapeObj = elements.find(obj => obj.id === id);
-    if(mouseType === 'e-resize'){
+    if (mouseType === 'e-resize') {
         function onMouseMove(event) {
             const newWidth = event.clientX - rect.left;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.width = shapeObj.size.width;
+                shape.style.width = shapeObj.size.width + "px";
             }
         };
     }
-    else if(mouseType === 's-resize'){
+    else if (mouseType === 's-resize') {
         function onMouseMove(event) {
             const newHeight = event.clientY - rect.top;
-            if(newHeight > 20){
-                shapeObj.size.height = newHeight + "px";
+            if (newHeight > 20) {
+                shapeObj.size.height = newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
             }
         };
     }
-    else if(mouseType === 'se-resize'){
+    else if (mouseType === 'se-resize') {
         function onMouseMove(event) {
             const newWidth = event.clientX - rect.left;
             const newHeight = event.clientY - rect.top;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
-                shape.style.width = shapeObj.size.width;
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
+                shape.style.width = shapeObj.size.width + "px";
             }
-            if(newHeight > 20){
-                shapeObj.size.height = newHeight + "px";
+            if (newHeight > 20) {
+                shapeObj.size.height = newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
             }
         }
     }
-    else if(mouseType === 'n-resize'){
+    else if (mouseType === 'n-resize') {
         function onMouseMove(event) {
             const newHeight = rect.bottom - event.clientY;
-            if(newHeight > 20){
-                shapeObj.size.height = newHeight + "px";
+            if (newHeight > 20) {
+                shapeObj.size.height = newHeight;
                 shapeObj.position.top = rect.bottom - newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
                 shape.style.top = shapeObj.position.top + "px";
             }
         }
     }
-    else if(mouseType === 'w-resize'){
+    else if (mouseType === 'w-resize') {
         function onMouseMove(event) {
             const newWidth = rect.right - event.clientX;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
                 shapeObj.position.left = rect.right - newWidth;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.width = shapeObj.size.width;
+                shape.style.width = shapeObj.size.width + "px";
                 shape.style.left = shapeObj.position.left + "px";
             }
         }
     }
-    else if(mouseType === 'nw-resize'){
+    else if (mouseType === 'nw-resize') {
         function onMouseMove(event) {
             const newWidth = rect.right - event.clientX;
             const newHeight = rect.bottom - event.clientY;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
                 shapeObj.position.left = rect.right - newWidth;
-                shape.style.width = shapeObj.size.width;
+                shape.style.width = shapeObj.size.width + "px";
                 shape.style.left = shapeObj.position.left + "px";
             }
             if (newHeight > 20) {
-                shapeObj.size.height = newHeight + "px";
+                shapeObj.size.height = newHeight;
                 shapeObj.position.top = rect.bottom - newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
                 shape.style.top = shapeObj.position.top + "px";
             }
         }
-        
+
     }
-    else if(mouseType === 'ne-resize'){
+    else if (mouseType === 'ne-resize') {
         function onMouseMove(event) {
             const newWidth = event.clientX - rect.left;
             const newHeight = rect.bottom - event.clientY;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.width = shapeObj.size.width;
+                shape.style.width = shapeObj.size.width + "px";
             }
-            if(newHeight > 20){
-                shapeObj.size.height = newHeight + "px";
+            if (newHeight > 20) {
+                shapeObj.size.height = newHeight;
                 shapeObj.position.top = rect.bottom - newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
                 shape.style.top = shapeObj.position.top + "px";
             }
         }
     }
-    else if(mouseType === 'sw-resize'){
+    else if (mouseType === 'sw-resize') {
         function onMouseMove(event) {
             const newWidth = rect.right - event.clientX;
             const newHeight = event.clientY - rect.top;
-            if(newWidth > 20){
-                shapeObj.size.width = newWidth + "px";
+            if (newWidth > 20) {
+                shapeObj.size.width = newWidth;
                 shapeObj.position.left = rect.right - newWidth;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.width = shapeObj.size.width;
+                shape.style.width = shapeObj.size.width + "px";
                 shape.style.left = shapeObj.position.left + "px";
             }
-            if(newHeight > 20){
-                shapeObj.size.height = newHeight + "px";
+            if (newHeight > 20) {
+                shapeObj.size.height = newHeight;
                 localStorage.setItem('elements', JSON.stringify(elements));
-                shape.style.height = shapeObj.size.height;
+                shape.style.height = shapeObj.size.height + "px";
             }
         }
     }
@@ -274,3 +291,114 @@ function resizeShape(e, shape) {
         document.removeEventListener('mouseup', onMouseUp);
     });
 }
+
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarContainer = document.querySelector('.sidebar-container');
+    const icon = document.querySelector('#toggleBtn');
+
+    icon.addEventListener("click", () => {
+        if (sidebarVisible) {
+            icon.title = "Expand Sidebar";
+            icon.classList.remove("ri-collapse-vertical-line");
+            icon.classList.add("ri-expand-vertical-line");
+            sidebarContainer.style.height = "50px";
+            sidebarVisible = false;
+        }
+        else {
+            icon.title = "Collapse Sidebar";
+            icon.classList.remove("ri-expand-vertical-line");
+            icon.classList.add("ri-collapse-vertical-line");
+            sidebarContainer.style.height = "100%";
+            sidebarVisible = true;
+        }
+    });
+
+
+}
+toggleSidebar()
+
+function showStylebar() {
+    const stylebar = document.querySelector('.stylebar');
+    const colorPicker = document.querySelector('.color-picker');
+    const colorPickerInput = document.querySelector('#color-picker-input');
+    const widthInput = document.querySelector('#width-input');
+    const heightInput = document.querySelector('#height-input');
+    const borderWidthInput = document.querySelector('#border-width-input');
+    const borderRadiusInput = document.querySelector('#border-radius-input');
+    const borderColorPicker = document.querySelector('#border-color-picker');
+    const borderColorInput = document.querySelector('#border-color-input');
+    let shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
+    let selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+
+    colorPicker.style.backgroundColor = shapeObj.style.backgroundColor;
+    widthInput.value = shapeObj.size.width;
+    heightInput.value = shapeObj.size.height;
+    borderWidthInput.value = shapeObj.border.width;
+    borderRadiusInput.value = shapeObj.border.radius;
+    borderColorPicker.style.backgroundColor = shapeObj.border.color;
+
+
+    colorPicker.addEventListener('click', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        colorPickerInput.click();
+        colorPickerInput.value = shapeObj.style.backgroundColor;
+    })
+
+    colorPickerInput.addEventListener('input', (e) => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.style.backgroundColor = colorPickerInput.value;
+        selectedShape.style.backgroundColor = shapeObj.style.backgroundColor;
+        colorPicker.style.backgroundColor = shapeObj.style.backgroundColor;
+    })
+
+    borderColorPicker.addEventListener('click', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        borderColorInput.click();
+        borderColorInput.value = shapeObj.border.color;
+    })
+
+    borderColorInput.addEventListener('input', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.border.color = borderColorInput.value;
+        selectedShape.style.borderColor = shapeObj.border.color;
+        borderColorPicker.style.backgroundColor = shapeObj.border.color;
+    })
+    borderWidthInput.addEventListener('input', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.border.width = borderWidthInput.value;
+        selectedShape.style.borderWidth = shapeObj.border.width + "px";
+        localStorage.setItem('elements', JSON.stringify(elements));
+    });
+    borderRadiusInput.addEventListener('input', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.border.radius = borderRadiusInput.value;
+        selectedShape.style.borderRadius = shapeObj.border.radius + "px";
+        localStorage.setItem('elements', JSON.stringify(elements));
+    });
+    widthInput.addEventListener('input', () => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.size.width = widthInput.value;
+        selectedShape.style.width = shapeObj.size.width + "px";
+
+    });
+    heightInput.addEventListener('input', (e) => {
+        selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
+        elements.find(obj => obj.id === Number(selectedElementId));
+        shapeObj.size.height = heightInput.value;
+        selectedShape.style.height = shapeObj.size.height + "px";
+    });
+
+    localStorage.setItem('elements', JSON.stringify(elements));
+
+
+
+}
+

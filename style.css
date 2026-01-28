@@ -1,16 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: 'Poppins', sans-serif;
 }
-html, body {
+
+html,
+body {
     height: 100%;
     width: 100%;
-    
+
 }
-button{
+
+button {
     border: none;
     background: none;
     color: #ecf0f1;
@@ -22,9 +26,11 @@ button{
     border: 2px solid #34495e;
     background-color: rgba(207, 124, 56, 0.5);
 }
+
 .selected-shape {
-    border-color: #e74c3c;
+    outline: 3px solid #e74c3c;
 }
+
 /* .rectangle {
     width: 100px;
     height: 60px;
@@ -46,19 +52,99 @@ main {
     height: 100vh;
     width: 100%;
 }
-.sidebar {
+
+.sidebar-container {
     position: absolute;
-    top: 0;
     left: 0;
+    top: 0;
+    padding: 20px 0;
+    z-index: 100;
+    background-color: #50afee69;
     width: 250px;
     height: 100%;
-    background-color: #2c3e50;
+    transition: height 0.3s ease, width 0.3s ease;
+    padding: 10px;
+    overflow: hidden;
+
+    .logo {
+        color: #ecf0f1;
+        font-size: 24px;
+        font-weight: 600;
+    }
+
+    i {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 24px;
+        color: #ecf0f1;
+        cursor: pointer;
+        z-index: 99;
+    }
 }
+
+.sidebar {
+    width: 100%;
+    position: relative;
+
+    .stylebar {
+        margin-top: 20px;
+        border-top: 1px solid #bdc3c7;
+        /* background-color: #d8aaa5; */
+        color: #fff;
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+
+        .color-picker-wrapper{
+            display: flex;
+            flex-direction: column;
+            /* align-items: center; */
+            gap: 5px;
+        }
+
+        .color-picker {
+            width: 25px;
+            height: 25px;
+            /* background-color: #e74c3c; */
+            border: 1px solid #bdc3c7;
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+        }
+
+        input {
+            border: none;
+            width: 30px;
+            background-color: transparent;
+            padding: 0 2px;
+            outline: none;
+            color: #fff;
+        }
+        .border{
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            select{
+                font-size: 14px;
+                outline: none;
+                border: none;
+                background-color: transparent;
+                color: #fff;
+            }
+        }
+    }
+}
+
 .canvas {
     position: relative;
     flex: 1;
     background-color: #ecf0f1;
 }
+
 .toolsbar {
     /* display: none; */
     position: fixed;
@@ -71,11 +157,33 @@ main {
     display: flex;
     gap: 10px;
 }
+
 .canvas-container {
     position: relative;
+    /* padding-left: 250px; */
     width: 100%;
     height: 100%;
     background-color: #111;
     padding: 20px;
     overflow-y: auto;
+}
+
+.export-btn{
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    gap: 10px;
+    button{
+        background-color: #2980b9;
+        padding: 8px 12px;
+        border-radius: 5px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    button:active{
+        background-color: #1c5980;
+        scale:0.95;
+    }
+    
 }

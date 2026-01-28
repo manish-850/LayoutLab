@@ -9,7 +9,45 @@
 </head>
 <body>
     <main>
-        <aside style="display: none;" class="sidebar"></aside>
+        <aside class="sidebar-container">
+            <h1 class="logo">
+                LayoutLab
+            </h1>
+            <i id="toggleBtn" class="ri-collapse-vertical-line" title="Collapse Sidebar"></i>
+            <div class="sidebar">
+                <div class="stylebar">
+                    <div class="color-picker-wrapper">
+                        <small>Background Color</small>
+                        <div title="Choose Color" class="color-picker">
+                            <input style="display: none;" type="color" id="color-picker-input" value="#ff0000" title="Choose Color">
+                        </div>
+                    </div>
+                    <div class="size-wrapper">
+                        <small>Size</small>
+                        <div class="size">
+                            <small>W : <input id="width-input" type="text" value="100" title="Change width"></small>
+                            <small>H : <input id="height-input" type="text" value="100" title="Change height"></small>
+                        </div>
+                    </div>
+                    <div class="border-wrapper">
+                        <small>Border</small>
+                        <div class="border">
+                            <div title="Choose Border Color" class="color-picker" id="border-color-picker">
+                                <input style="display: none;" type="color" id="border-color-input" value="#ff0000" title="Choose Color">
+                            </div>
+                            <small>Width : <input id="border-width-input" type="text" value="0" title="Change border width"></small>
+                            <small>Radius : <input id="border-radius-input" type="text" value="0" title="Change border radius"></small>
+                            <small>Style : </small>
+                            <select name="border-style" id="border-style">
+                                <option value="solid">Solid</option>
+                                <option value="dotted">Dotted</option>
+                                <option value="dashed">Dashed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
         <section class="canvas">
             <div class="canvas-container"></div>
         </section>
