@@ -27,11 +27,13 @@ addRectangleBtn.addEventListener('click', () => {
             color: '#000000',
             radius: 0,
             style: 'solid'
-        }
+        },
+        zIndex: 1
     };
     elements.push(obj);
     localStorage.setItem('elements', JSON.stringify(elements));
     loadElements();
+    showLayers();
 });
 
 
@@ -62,6 +64,8 @@ function selectShape(id) {
     selectedElementId = id;
     const el = document.querySelector(`[data-id="${id}"]`);
     el.classList.add('selected-shape');
+    const layerItem = document.querySelector(`[data-id="${id}-layer"]`);
+    layerItem.style.backgroundColor = '#865f2c';
 }
 
 
@@ -75,6 +79,8 @@ function deselectShape() {
         `[data-id="${selectedElementId}"]`
     );
     el.classList.remove('selected-shape');
+    const layerItem = document.querySelector(`[data-id="${selectedElementId}-layer"]`);
+    layerItem.style.backgroundColor = '#444';
     selectedElementId = null;
 }
 
@@ -96,6 +102,7 @@ function loadElements() {
         rectangle.style.borderRadius = obj.border.radius + "px";
         canvasContainer.appendChild(rectangle);
     })
+    showLayers();
 }
 
 function moveShape(e) {
@@ -340,58 +347,59 @@ function showStylebar() {
 
 
     colorPicker.addEventListener('click', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         colorPickerInput.click();
         colorPickerInput.value = shapeObj.style.backgroundColor;
     })
 
     colorPickerInput.addEventListener('input', (e) => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.style.backgroundColor = colorPickerInput.value;
         selectedShape.style.backgroundColor = shapeObj.style.backgroundColor;
         colorPicker.style.backgroundColor = shapeObj.style.backgroundColor;
+        localStorage.setItem('elements', JSON.stringify(elements));
     })
 
     borderColorPicker.addEventListener('click', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         borderColorInput.click();
         borderColorInput.value = shapeObj.border.color;
     })
 
     borderColorInput.addEventListener('input', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.border.color = borderColorInput.value;
         selectedShape.style.borderColor = shapeObj.border.color;
         borderColorPicker.style.backgroundColor = shapeObj.border.color;
     })
     borderWidthInput.addEventListener('input', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.border.width = borderWidthInput.value;
         selectedShape.style.borderWidth = shapeObj.border.width + "px";
         localStorage.setItem('elements', JSON.stringify(elements));
     });
     borderRadiusInput.addEventListener('input', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.border.radius = borderRadiusInput.value;
         selectedShape.style.borderRadius = shapeObj.border.radius + "px";
         localStorage.setItem('elements', JSON.stringify(elements));
     });
     widthInput.addEventListener('input', () => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.size.width = widthInput.value;
         selectedShape.style.width = shapeObj.size.width + "px";
 
     });
     heightInput.addEventListener('input', (e) => {
+        shapeObj = elements.find(obj => obj.id === Number(selectedElementId));
         selectedShape = document.querySelector(`[data-id="${selectedElementId}"]`);
-        elements.find(obj => obj.id === Number(selectedElementId));
         shapeObj.size.height = heightInput.value;
         selectedShape.style.height = shapeObj.size.height + "px";
     });
@@ -422,3 +430,44 @@ function exportData(data,dataType) {
     URL.revokeObjectURL(url);
 
 }
+
+function showLayers(){
+    const layersContainer = document.querySelector('.layers-container');
+    layersContainer.innerHTML = '';
+    elements.forEach((obj)=>{
+        const layerItem = document.createElement('div');
+        layerItem.classList.add('layer-item');
+        layerItem.dataset.id = obj.id+"-layer";
+        layerItem.style.cursor = 'pointer';
+        layerItem.style.padding = '5px';
+        layerItem.style.borderBottom = '1px solid #ccc';
+        layerItem.style.color = '#fff';
+        layerItem.style.backgroundColor = '#444';
+        layerItem.style.marginBottom = '5px';
+        layerItem.innerHTML = `<p>${obj.type}</p><i id="delete-shape" data-id=${obj.id+"-delete"} class="ri-close-circle-fill"></i>`;
+        layersContainer.appendChild(layerItem);
+    });
+}
+
+document.querySelectorAll(".layer-item").forEach((item)=>{
+    item.addEventListener("click",()=>{
+        const id = item.dataset.id.split("-layer")[0];
+        selectShape(id);
+    })
+})
+
+
+function deleteShape(id){
+    elements = elements.filter(obj=>obj.id !== Number(id));
+    localStorage.setItem('elements', JSON.stringify(elements));
+    loadElements();
+    deselectShape();
+}
+
+document.querySelectorAll("#delete-shape").forEach((icon)=>{
+    icon.addEventListener("click",(e)=>{
+        // e.stopPropagation();
+        const id = icon.dataset.id.split("-delete")[0];
+        deleteShape(id);
+    })
+});

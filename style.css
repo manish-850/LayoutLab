@@ -72,7 +72,7 @@ main {
         font-weight: 600;
     }
 
-    i {
+    #toggleBtn{
         position: absolute;
         top: 15px;
         right: 20px;
@@ -186,4 +186,12 @@ main {
         scale:0.95;
     }
     
+}
+
+.layer-item {
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
